@@ -64,7 +64,7 @@ public class NNERuntimeORTCuda : ModuleRules
 			Path.Combine(OnnxRuntimeCudaLibraries, "libcudnn_heuristic.so.9"),
 			Path.Combine(OnnxRuntimeCudaLibraries, "libcudnn_ops.so.9"),
 			Path.Combine(OnnxRuntimeCudaLibraries, "libnvrtc.so.12"),
-			Path.Combine(OnnxRuntimeCudaLibraries, "libnvrtc-builtins.so.12.8"),
+			Path.Combine(OnnxRuntimeCudaLibraries, "libnvrtc-builtins.so.12.9"),
 			Path.Combine(OnnxRuntimeCudaLibraries, "libnvJitLink.so.12"),
 			Path.Combine(ThirdPartyLicenses, "ONNXRuntime-LICENSE.txt"),
 			Path.Combine(ThirdPartyLicenses, "ONNXRuntime-ThirdPartyNotices.txt"),
