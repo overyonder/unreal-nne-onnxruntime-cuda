@@ -2,14 +2,14 @@
 
 This is a plugin for Unreal Engine 5.8 that runs MetaHuman's face tracker on an NVIDIA card in Linux. It does that with an NNE GPU runtime of its own called `NNERuntimeORTCuda`. Like Epic's DirectML runtime on Windows, it still takes its tensors on the CPU, and runs the ONNX graph through ONNX Runtime's CUDA provider. MetaHuman's live tracker uses it as a GPU runtime without any changes to the engine. The offline trackers check the backend's name rather than its interface, so they only follow that path if the engine is patched to check for a GPU runtime instead.
 
-So far it's only for Linux x86_64, and it uses ONNX Runtime 1.24.3, CUDA 12.8 and cuDNN 9.8. There are newer versions of cuDNN but they've dropped Pascal, and we want it to keep working on a GTX 1070.
+So far it's only for Linux x86_64, using ONNX Runtime 1.26.0, CUDA 12.9 and cuDNN 9.10, built against the engine's own ONNX Runtime headers (API version 24). ONNX Runtime 1.27 moved to CUDA 13 only, and newer releases of cuDNN dropped Pascal, so this is the latest combination that still works on a GTX 1070.
 
 ## Install third-party files
 
-Run:
+Point `UNREAL_ENGINE_DIRECTORY` at your engine checkout and run:
 
 ```sh
-./Scripts/install-onnxruntime-cuda.sh
+UNREAL_ENGINE_DIRECTORY=/path/to/UnrealEngine ./Scripts/install-onnxruntime-cuda.sh
 ```
 
 That downloads the official packages from Microsoft and NVIDIA and checks their hashes. Epic ships its own version of ONNX Runtime with the engine, and the two can't share providers, so the script gives Microsoft's a different SONAME and they stay out of each other's way.

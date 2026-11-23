@@ -32,58 +32,66 @@ for required_command in curl sha256sum python3 install find patchelf; do
 	}
 done
 
+# The plugin is built against the engine's own ONNX Runtime headers (ORT_API_VERSION 24), so the C++ API it shares
+# with the engine's NNERuntimeORT has one definition. The newer core below still serves API version 24.
+engine_directory="${UNREAL_ENGINE_DIRECTORY:?Set UNREAL_ENGINE_DIRECTORY to the Unreal Engine root, the folder holding Engine/}"
+engine_header_directory="${engine_directory}/Engine/Plugins/NNE/NNERuntimeORT/Source/ThirdParty/Onnxruntime/Internal"
+[[ -f "${engine_header_directory}/onnxruntime_c_api.h" ]] || {
+	printf 'No ONNX Runtime headers in %s\n' "${engine_header_directory}" >&2
+	exit 1
+}
+
 mkdir -p "${download_directory}" "${header_directory}" "${library_directory}" "${license_directory}"
 
-onnxruntime_archive="${download_directory}/microsoft.ml.onnxruntime.gpu.linux.1.24.3.nupkg"
+onnxruntime_archive="${download_directory}/microsoft.ml.onnxruntime.gpu.linux.1.26.0.nupkg"
 download_file_and_verify_sha256 \
-	"https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime.gpu.linux/1.24.3/microsoft.ml.onnxruntime.gpu.linux.1.24.3.nupkg" \
+	"https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime.gpu.linux/1.26.0/microsoft.ml.onnxruntime.gpu.linux.1.26.0.nupkg" \
 	"${onnxruntime_archive}" \
-	"c8689f44907f8ff700a27195b9cf8f9e13a1e23e1acea2d6094ebbe2b5dfe877"
+	"cf7943f58b9360fe1448c4baf40ac12ce4175978ecd3fe6f21a4c00976f63a59"
 
-nvidia_cuda_runtime_archive="${download_directory}/nvidia_cuda_runtime_cu12-12.8.90.whl"
-nvidia_cuda_nvrtc_archive="${download_directory}/nvidia_cuda_nvrtc_cu12-12.8.93.whl"
-nvidia_cublas_archive="${download_directory}/nvidia_cublas_cu12-12.8.4.1.whl"
-nvidia_cufft_archive="${download_directory}/nvidia_cufft_cu12-11.3.3.83.whl"
-nvidia_curand_archive="${download_directory}/nvidia_curand_cu12-10.3.9.90.whl"
-nvidia_nvjitlink_archive="${download_directory}/nvidia_nvjitlink_cu12-12.8.93.whl"
-nvidia_cudnn_archive="${download_directory}/nvidia_cudnn_cu12-9.8.0.87.whl"
+nvidia_cuda_runtime_archive="${download_directory}/nvidia_cuda_runtime_cu12-12.9.79.whl"
+nvidia_cuda_nvrtc_archive="${download_directory}/nvidia_cuda_nvrtc_cu12-12.9.86.whl"
+nvidia_cublas_archive="${download_directory}/nvidia_cublas_cu12-12.9.1.4.whl"
+nvidia_cufft_archive="${download_directory}/nvidia_cufft_cu12-11.4.1.4.whl"
+nvidia_curand_archive="${download_directory}/nvidia_curand_cu12-10.3.10.19.whl"
+nvidia_nvjitlink_archive="${download_directory}/nvidia_nvjitlink_cu12-12.9.86.whl"
+nvidia_cudnn_archive="${download_directory}/nvidia_cudnn_cu12-9.10.2.21.whl"
 
 download_file_and_verify_sha256 \
-	"https://files.pythonhosted.org/packages/0d/9b/a997b638fcd068ad6e4d53b8551a7d30fe8b404d6f1804abf1df69838932/nvidia_cuda_runtime_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" \
+	"https://files.pythonhosted.org/packages/bc/46/a92db19b8309581092a3add7e6fceb4c301a3fd233969856a8cbf042cd3c/nvidia_cuda_runtime_cu12-12.9.79-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" \
 	"${nvidia_cuda_runtime_archive}" \
-	"adade8dcbd0edf427b7204d480d6066d33902cab2a4707dcfc48a2d0fd44ab90"
+	"25bba2dfb01d48a9b59ca474a1ac43c6ebf7011f1b0b8cc44f54eb6ac48a96c3"
 download_file_and_verify_sha256 \
-	"https://files.pythonhosted.org/packages/05/6b/32f747947df2da6994e999492ab306a903659555dddc0fbdeb9d71f75e52/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl" \
+	"https://files.pythonhosted.org/packages/b8/85/e4af82cc9202023862090bfca4ea827d533329e925c758f0cde964cb54b7/nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl" \
 	"${nvidia_cuda_nvrtc_archive}" \
-	"a7756528852ef889772a84c6cd89d41dfa74667e24cca16bb31f8f061e3e9994"
+	"210cf05005a447e29214e9ce50851e83fc5f4358df8b453155d5e1918094dcb4"
 download_file_and_verify_sha256 \
-	"https://files.pythonhosted.org/packages/dc/61/e24b560ab2e2eaeb3c839129175fb330dfcfc29e5203196e5541a4c44682/nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl" \
+	"https://files.pythonhosted.org/packages/77/3c/aa88abe01f3be3d1f8f787d1d33dc83e76fec05945f9a28fbb41cfb99cd5/nvidia_cublas_cu12-12.9.1.4-py3-none-manylinux_2_27_x86_64.whl" \
 	"${nvidia_cublas_archive}" \
-	"8ac4e771d5a348c551b2a426eda6193c19aa630236b418086020df5ba9667142"
+	"453611eb21a7c1f2c2156ed9f3a45b691deda0440ec550860290dc901af5b4c2"
 download_file_and_verify_sha256 \
-	"https://files.pythonhosted.org/packages/1f/13/ee4e00f30e676b66ae65b4f08cb5bcbb8392c03f54f2d5413ea99a5d1c80/nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" \
+	"https://files.pythonhosted.org/packages/95/f4/61e6996dd20481ee834f57a8e9dca28b1869366a135e0d42e2aa8493bdd4/nvidia_cufft_cu12-11.4.1.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" \
 	"${nvidia_cufft_archive}" \
-	"4d2dd21ec0b88cf61b62e6b43564355e5222e4a3fb394cac0db101f2dd0d4f74"
+	"c67884f2a7d276b4b80eb56a79322a95df592ae5e765cf1243693365ccab4e28"
 download_file_and_verify_sha256 \
-	"https://files.pythonhosted.org/packages/fb/aa/6584b56dc84ebe9cf93226a5cde4d99080c8e90ab40f0c27bda7a0f29aa1/nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl" \
+	"https://files.pythonhosted.org/packages/31/44/193a0e171750ca9f8320626e8a1f2381e4077a65e69e2fb9708bd479e34a/nvidia_curand_cu12-10.3.10.19-py3-none-manylinux_2_27_x86_64.whl" \
 	"${nvidia_curand_archive}" \
-	"b32331d4f4df5d6eefa0554c565b626c7216f87a06a4f56fab27c3b68a830ec9"
+	"49b274db4780d421bd2ccd362e1415c13887c53c214f0d4b761752b8f9f6aa1e"
 download_file_and_verify_sha256 \
-	"https://files.pythonhosted.org/packages/f6/74/86a07f1d0f42998ca31312f998bd3b9a7eff7f52378f4f270c8679c77fb9/nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl" \
+	"https://files.pythonhosted.org/packages/46/0c/c75bbfb967457a0b7670b8ad267bfc4fffdf341c074e0a80db06c24ccfd4/nvidia_nvjitlink_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl" \
 	"${nvidia_nvjitlink_archive}" \
-	"81ff63371a7ebd6e6451970684f916be2eab07321b73c9d244dc2b4da7f73b88"
+	"e3f1171dbdc83c5932a45f0f4c99180a70de9bd2718c1ab77d14104f6d7147f9"
 download_file_and_verify_sha256 \
-	"https://files.pythonhosted.org/packages/77/f0/8236c886a061d203e51247aec2b8e3a8f5350178251ab57237daf2140680/nvidia_cudnn_cu12-9.8.0.87-py3-none-manylinux_2_27_x86_64.whl" \
+	"https://files.pythonhosted.org/packages/ba/51/e123d997aa098c61d029f76663dedbfb9bc8dcf8c60cbd6adbe42f76d049/nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl" \
 	"${nvidia_cudnn_archive}" \
-	"d6b02cd0e3e24aa31d0193a8c39fec239354360d7d81055edddb69f35d53a4c8"
+	"949452be657fa16687d0930933f032835951ef0892b37d2d53824d1a84dc97a8"
 
 temporary_directory="$(mktemp -d)"
 trap 'rm -rf -- "${temporary_directory}"' EXIT
 
 python3 -m zipfile -e "${onnxruntime_archive}" "${temporary_directory}/onnxruntime-package"
 
-onnxruntime_header_directory="${temporary_directory}/onnxruntime-package/buildTransitive/native/include"
-for onnxruntime_public_header_path in "${onnxruntime_header_directory}"/*.h; do
+for onnxruntime_public_header_path in "${engine_header_directory}"/*.h; do
 	install -m 0644 "${onnxruntime_public_header_path}" "${header_directory}/"
 done
 install -m 0644 "${temporary_directory}/onnxruntime-package/LICENSE" "${license_directory}/ONNXRuntime-LICENSE.txt"
@@ -110,10 +118,10 @@ for nvidia_archive in \
 done
 
 install -m 0644 \
-	"${temporary_directory}/nvidia_cuda_runtime_cu12-12.8.90/nvidia_cuda_runtime_cu12-12.8.90.dist-info/License.txt" \
+	"${temporary_directory}/nvidia_cuda_runtime_cu12-12.9.79/nvidia_cuda_runtime_cu12-12.9.79.dist-info/License.txt" \
 	"${license_directory}/NVIDIA-CUDA-License.txt"
 install -m 0644 \
-	"${temporary_directory}/nvidia_cudnn_cu12-9.8.0.87/nvidia_cudnn_cu12-9.8.0.87.dist-info/License.txt" \
+	"${temporary_directory}/nvidia_cudnn_cu12-9.10.2.21/nvidia_cudnn_cu12-9.10.2.21.dist-info/License.txt" \
 	"${license_directory}/NVIDIA-cuDNN-License.txt"
 
 patchelf --set-soname libonnxruntime_cuda_for_unreal.so.1 "${library_directory}/libonnxruntime_cuda_for_unreal.so.1"
@@ -121,4 +129,4 @@ for shared_library_path in "${library_directory}"/*.so*; do
 	patchelf --set-rpath '$ORIGIN' "${shared_library_path}"
 done
 
-printf 'Installed ONNX Runtime CUDA 1.24.3, CUDA 12.8, and Pascal-compatible cuDNN 9.8 into %s\n' "${library_directory}"
+printf 'Installed ONNX Runtime CUDA 1.26.0, CUDA 12.9, and Pascal-compatible cuDNN 9.10 into %s\n' "${library_directory}"
