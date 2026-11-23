@@ -1,6 +1,6 @@
 #pragma once
 
-#include "NNERuntimeCPU.h"
+#include "NNERuntimeGPU.h"
 #include "NNETypes.h"
 #include "onnxruntime_cxx_api.h"
 
@@ -13,21 +13,21 @@ namespace UE::NNERuntimeORTCuda::Private
 {
 	class FOnnxRuntimeCudaEnvironment;
 
-	class FOnnxRuntimeCudaModel final : public UE::NNE::IModelCPU
+	class FOnnxRuntimeCudaModel final : public UE::NNE::IModelGPU
 	{
 	public:
 		FOnnxRuntimeCudaModel(
 			TSharedRef<FOnnxRuntimeCudaEnvironment> InEnvironment,
 			TSharedRef<UE::NNE::FSharedModelData> InModelData);
 
-		virtual TSharedPtr<UE::NNE::IModelInstanceCPU> CreateModelInstanceCPU() override;
+		virtual TSharedPtr<UE::NNE::IModelInstanceGPU> CreateModelInstanceGPU() override;
 
 	private:
 		TSharedRef<FOnnxRuntimeCudaEnvironment> Environment;
 		TSharedRef<UE::NNE::FSharedModelData> ModelData;
 	};
 
-	class FOnnxRuntimeCudaModelInstance final : public UE::NNE::IModelInstanceCPU
+	class FOnnxRuntimeCudaModelInstance final : public UE::NNE::IModelInstanceGPU
 	{
 	public:
 		explicit FOnnxRuntimeCudaModelInstance(TSharedRef<FOnnxRuntimeCudaEnvironment> InEnvironment);

@@ -109,26 +109,26 @@ FString UNNERuntimeORTCuda::GetModelDataIdentifier(
 	return FString::Printf(TEXT("%s-%s-%u"), *FileId.ToString(EGuidFormats::Digits), *RuntimeModelDataGuid.ToString(EGuidFormats::Digits), SerializedOnnxModelVersion);
 }
 
-UNNERuntimeORTCuda::ECanCreateModelCPUStatus UNNERuntimeORTCuda::CanCreateModelCPU(TObjectPtr<UNNEModelData> ModelData) const
+UNNERuntimeORTCuda::ECanCreateModelGPUStatus UNNERuntimeORTCuda::CanCreateModelGPU(TObjectPtr<UNNEModelData> ModelData) const
 {
 	using namespace UE::NNERuntimeORTCuda::Private;
 	if (ModelData == nullptr)
 	{
-		return ECanCreateModelCPUStatus::Fail;
+		return ECanCreateModelGPUStatus::Fail;
 	}
 
 #if WITH_EDITOR
 	if (ModelData->GetFileType().Equals(TEXT("onnx"), ESearchCase::IgnoreCase)
 		&& !ModelData->GetFileData().IsEmpty())
 	{
-		return ECanCreateModelCPUStatus::Ok;
+		return ECanCreateModelGPUStatus::Ok;
 	}
 #endif
 
 	const TSharedPtr<UE::NNE::FSharedModelData> SharedModelData = ModelData->GetModelData(GetRuntimeName());
 	if (!SharedModelData.IsValid() || SharedModelData->GetView().Num() <= SerializedOnnxModelHeaderSize)
 	{
-		return ECanCreateModelCPUStatus::Fail;
+		return ECanCreateModelGPUStatus::Fail;
 	}
 
 	uint32 Magic = 0;
@@ -136,15 +136,15 @@ UNNERuntimeORTCuda::ECanCreateModelCPUStatus UNNERuntimeORTCuda::CanCreateModelC
 	FMemory::Memcpy(&Magic, SharedModelData->GetView().GetData(), sizeof(Magic));
 	FMemory::Memcpy(&Version, SharedModelData->GetView().GetData() + sizeof(Magic), sizeof(Version));
 	return Magic == SerializedOnnxModelMagic && Version == SerializedOnnxModelVersion
-		? ECanCreateModelCPUStatus::Ok
-		: ECanCreateModelCPUStatus::Fail;
+		? ECanCreateModelGPUStatus::Ok
+		: ECanCreateModelGPUStatus::Fail;
 }
 
-TSharedPtr<UE::NNE::IModelCPU> UNNERuntimeORTCuda::CreateModelCPU(TObjectPtr<UNNEModelData> ModelData)
+TSharedPtr<UE::NNE::IModelGPU> UNNERuntimeORTCuda::CreateModelGPU(TObjectPtr<UNNEModelData> ModelData)
 {
 	using namespace UE::NNERuntimeORTCuda::Private;
 
-	if (!Environment.IsValid() || CanCreateModelCPU(ModelData) != ECanCreateModelCPUStatus::Ok)
+	if (!Environment.IsValid() || CanCreateModelGPU(ModelData) != ECanCreateModelGPUStatus::Ok)
 	{
 		return nullptr;
 	}

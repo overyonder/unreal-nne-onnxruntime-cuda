@@ -1,7 +1,7 @@
 #pragma once
 
 #include "NNERuntime.h"
-#include "NNERuntimeCPU.h"
+#include "NNERuntimeGPU.h"
 #include "UObject/Object.h"
 
 #include "NNERuntimeORTCuda.generated.h"
@@ -12,7 +12,7 @@ namespace UE::NNERuntimeORTCuda::Private
 }
 
 UCLASS()
-class NNERUNTIMEORTCUDA_API UNNERuntimeORTCuda final : public UObject, public INNERuntime, public INNERuntimeCPU
+class NNERUNTIMEORTCUDA_API UNNERuntimeORTCuda final : public UObject, public INNERuntime, public INNERuntimeGPU
 {
 	GENERATED_BODY()
 
@@ -39,8 +39,8 @@ public:
 		const FGuid& FileId,
 		const ITargetPlatform* TargetPlatform) const override;
 
-	virtual ECanCreateModelCPUStatus CanCreateModelCPU(TObjectPtr<UNNEModelData> ModelData) const override;
-	virtual TSharedPtr<UE::NNE::IModelCPU> CreateModelCPU(TObjectPtr<UNNEModelData> ModelData) override;
+	virtual ECanCreateModelGPUStatus CanCreateModelGPU(TObjectPtr<UNNEModelData> ModelData) const override;
+	virtual TSharedPtr<UE::NNE::IModelGPU> CreateModelGPU(TObjectPtr<UNNEModelData> ModelData) override;
 
 private:
 	TSharedPtr<UE::NNERuntimeORTCuda::Private::FOnnxRuntimeCudaEnvironment> Environment;

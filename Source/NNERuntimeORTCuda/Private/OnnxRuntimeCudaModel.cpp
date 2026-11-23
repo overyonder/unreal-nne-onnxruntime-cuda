@@ -56,7 +56,7 @@ namespace UE::NNERuntimeORTCuda::Private
 	{
 	}
 
-	TSharedPtr<UE::NNE::IModelInstanceCPU> FOnnxRuntimeCudaModel::CreateModelInstanceCPU()
+	TSharedPtr<UE::NNE::IModelInstanceGPU> FOnnxRuntimeCudaModel::CreateModelInstanceGPU()
 	{
 		TSharedPtr<FOnnxRuntimeCudaModelInstance> ModelInstance = MakeShared<FOnnxRuntimeCudaModelInstance>(Environment);
 		return ModelInstance->Initialize(ModelData->GetView()) ? ModelInstance : nullptr;

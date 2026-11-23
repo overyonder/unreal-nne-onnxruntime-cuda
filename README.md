@@ -1,6 +1,6 @@
 # Unreal NNE ONNX Runtime CUDA
 
-This is a plugin for Unreal Engine 5.8 that runs MetaHuman's face tracker on an NVIDIA card in Linux, without any changes to the engine. It does that with an NNE runtime of its own called `NNERuntimeORTCuda`. As far as the tracker can tell it's an ordinary CPU runtime, so it hands over its tensors on the CPU like it always does, and the ONNX graph gets run by ONNX Runtime's CUDA provider.
+This is a plugin for Unreal Engine 5.8 that runs MetaHuman's face tracker on an NVIDIA card in Linux. It does that with an NNE GPU runtime of its own called `NNERuntimeORTCuda`. Like Epic's DirectML runtime on Windows, it still takes its tensors on the CPU, and runs the ONNX graph through ONNX Runtime's CUDA provider. MetaHuman's live tracker uses it as a GPU runtime without any changes to the engine. The offline trackers check the backend's name rather than its interface, so they only follow that path if the engine is patched to check for a GPU runtime instead.
 
 So far it's only for Linux x86_64, and it uses ONNX Runtime 1.24.3, CUDA 12.8 and cuDNN 9.8. There are newer versions of cuDNN but they've dropped Pascal, and we want it to keep working on a GTX 1070.
 
@@ -31,10 +31,7 @@ each have their own. It has to be `DefaultEngine.ini`. If you put them in
 if you'd already made a MetaHuman Live Link source, delete it and make another
 one, because it holds on to whichever backend it was made with.
 
-MetaHuman will tell you that it's `using CPU runtime (NNERuntimeORTCuda)`, which
-looks like it hasn't worked. It has. The tensors do start out on the CPU, and
-that's all it means by that. ONNX Runtime copies them over and the network runs on
-the card. It's the name in the brackets that you want to see.
+MetaHuman will log `using GPU runtime (NNERuntimeORTCuda)`. The tensor buffers still live on the CPU on the caller's side, and ONNX Runtime copies them across and runs the network on the card. Look for the name in the brackets to confirm the plugin was picked.
 
 There's more to do if you're packaging a game. The MetaHuman models in UE 5.8 only get cooked for Epic's CPU and DirectML runtimes, so you'd have to copy them, or change their targets, and add `NNERuntimeORTCuda`. You don't have to do that in the editor. The original ONNX is still in there and we read it straight out of the asset.
 
