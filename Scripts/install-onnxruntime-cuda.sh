@@ -118,10 +118,10 @@ for nvidia_archive in \
 done
 
 install -m 0644 \
-	"${temporary_directory}/nvidia_cuda_runtime_cu12-12.9.79/nvidia_cuda_runtime_cu12-12.9.79.dist-info/License.txt" \
+	"${temporary_directory}/nvidia_cuda_runtime_cu12-12.9.79/nvidia_cuda_runtime_cu12-12.9.79.dist-info/licenses/License.txt" \
 	"${license_directory}/NVIDIA-CUDA-License.txt"
 install -m 0644 \
-	"${temporary_directory}/nvidia_cudnn_cu12-9.10.2.21/nvidia_cudnn_cu12-9.10.2.21.dist-info/License.txt" \
+	"${temporary_directory}/nvidia_cudnn_cu12-9.10.2.21/nvidia_cudnn_cu12-9.10.2.21.dist-info/licenses/License.txt" \
 	"${license_directory}/NVIDIA-cuDNN-License.txt"
 
 patchelf --set-soname libonnxruntime_cuda_for_unreal.so.1 "${library_directory}/libonnxruntime_cuda_for_unreal.so.1"
