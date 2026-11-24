@@ -154,12 +154,9 @@ TSharedPtr<UE::NNE::IModelGPU> UNNERuntimeORTCuda::CreateModelGPU(TObjectPtr<UNN
 	if (ModelData->GetFileType().Equals(TEXT("onnx"), ESearchCase::IgnoreCase)
 		&& !ModelData->GetFileData().IsEmpty())
 	{
-		// GetAdditionalFileData incorrectly narrows large buffers to a 32-bit view in UE 5.8.1.
-        // GetModelData passes its complete additional-data map to CreateModelData as 64-bit views.
-        if (!ModelData->GetAdditionalFileData(OnnxExternalDataDescriptorKey).IsEmpty())
-            SharedModelData = ModelData->GetModelData(GetRuntimeName());
-        else
-            SharedModelData = SerializeOnnxModelForCudaRuntime(ModelData->GetFileData());
+		SharedModelData = SerializeOnnxModelForCudaRuntime(ModelData->GetFileData(),
+			ModelData->GetAdditionalFileData(OnnxExternalDataDescriptorKey),
+			ModelData->GetAdditionalFileData(OnnxExternalDataBytesKey));
 	}
 #endif
 	if (!SharedModelData.IsValid())
